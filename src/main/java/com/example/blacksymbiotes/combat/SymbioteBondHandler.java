@@ -9,6 +9,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -25,6 +27,7 @@ public final class SymbioteBondHandler {
     private static final String BOND_LEVEL_KEY = "BlackSymbiotes_BondLevel";
     private static final String BASE_HEALTH_KEY = "BlackSymbiotes_BaseMaxHealth";
     private static final String EXTRA_HEALTH_KEY = "BlackSymbiotes_ExtraHealth";
+    private static final String DETACH_PENDING_KEY = "BlackSymbiotes_DetachPending";
     private static final UUID HEALTH_MODIFIER_ID =
         UUID.fromString("6d5f7c20-5c0c-4c3b-9f4d-6d3e2f5a1b80");
 
@@ -62,6 +65,11 @@ public final class SymbioteBondHandler {
             return;
         }
 
+        if (player.getPersistentData().getBoolean(DETACH_PENDING_KEY)) {
+            detach(player);
+            return;
+        }
+
         ensureHealthBonus(player);
         restoreMissingEffects(player);
 
@@ -77,6 +85,31 @@ public final class SymbioteBondHandler {
         }
 
         if (player.getHealth() <= baseMaxHealth) {
+            detach(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLivingDamage(LivingDamageEvent event) {
+        if (!(event.getEntityLiving() instanceof Player player)
+            || player.level.isClientSide
+            || !player.getPersistentData().getBoolean(BONDED_KEY)) {
+            return;
+        }
+
+        float baseMaxHealth = player.getPersistentData().getFloat(BASE_HEALTH_KEY);
+        if (baseMaxHealth > 0.0F
+            && player.getHealth() - event.getAmount() <= baseMaxHealth) {
+            // LivingDamageEvent is fired before health is reduced. Defer detachment
+            // until the hit has actually been applied.
+            player.getPersistentData().putBoolean(DETACH_PENDING_KEY, true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLivingDeath(LivingDeathEvent event) {
+        if (event.getEntityLiving() instanceof Player player
+            && player.getPersistentData().getBoolean(DETACH_PENDING_KEY)) {
             detach(player);
         }
     }
@@ -160,6 +193,7 @@ public final class SymbioteBondHandler {
         player.getPersistentData().remove(BOND_LEVEL_KEY);
         player.getPersistentData().remove(BASE_HEALTH_KEY);
         player.getPersistentData().remove(EXTRA_HEALTH_KEY);
+        player.getPersistentData().remove(DETACH_PENDING_KEY);
 
         AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth != null) {
