@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.client.model.geom.ModelPart;
 
 public class SymbiotePlayerLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -26,7 +26,10 @@ public class SymbiotePlayerLayer extends RenderLayer<AbstractClientPlayer, Playe
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight,
                        AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
                        float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!player.getPersistentData().getBoolean("BlackSymbiotes_Bonded")) return;
+        if (!player.hasEffect(MobEffects.DAMAGE_BOOST)
+            || !player.hasEffect(MobEffects.MOVEMENT_SPEED)
+            || !player.hasEffect(MobEffects.JUMP)
+            || !player.hasEffect(MobEffects.DAMAGE_RESISTANCE)) return;
 
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         ModelPart[] parts = {
