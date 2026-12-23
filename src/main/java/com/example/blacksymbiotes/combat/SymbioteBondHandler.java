@@ -118,7 +118,9 @@ public final class SymbioteBondHandler {
         }
 
         float extraHealth = getExtraHealth(player);
-        if (extraHealth <= 0.0F) {
+        boolean migratedOldBond = extraHealth <= 0.0F;
+        float healthBeforeBonus = player.getHealth();
+        if (migratedOldBond) {
             // Compatibility with players bonded before the extra-health feature.
             extraHealth = (float) maxHealth.getValue();
             player.getPersistentData().putFloat(BASE_HEALTH_KEY, extraHealth);
@@ -129,6 +131,10 @@ public final class SymbioteBondHandler {
             maxHealth.addPermanentModifier(new AttributeModifier(
                 HEALTH_MODIFIER_ID, "Black Symbiote extra health",
                 extraHealth, AttributeModifier.Operation.ADDITION));
+        }
+
+        if (migratedOldBond) {
+            player.setHealth((float) Math.min(maxHealth.getValue(), healthBeforeBonus + extraHealth));
         }
     }
 
