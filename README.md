@@ -27,7 +27,7 @@ The compiled JAR is written to `build/libs/`. GitHub Actions builds the project 
 - Custom black liquid player overlay and large white eyes.
 - Extra player health pool and detachment/death logic when that pool is depleted.
 - Web projectile that wraps and immobilizes enemies.
-- Player invisibility ability.
+- The Symbiote Tendril ability also grants 8 seconds of invisibility.
 - Autonomous radial tendril attacks with knockback and damage.
 - Thin animated thread-like tendril rendering.
 - Full custom entity model and animations.
