@@ -61,6 +61,7 @@ jobs:
             jar tf "${jar_file}" | grep -Fxq 'pack.mcmeta'
             jar tf "${jar_file}" | grep -Fxq 'assets/blacksymbiotes/textures/block/symbiote_nest.png'
             jar tf "${jar_file}" | grep -Fxq 'assets/blacksymbiotes/textures/entity/symbiote_player.png'
+            jar tf "${jar_file}" | grep -Fxq 'assets/blacksymbiotes/textures/entity/symbiote_white.png'
           done
 
       - name: Upload mod JAR

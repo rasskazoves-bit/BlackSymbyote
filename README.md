@@ -14,7 +14,8 @@ An early Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 - Bonded players can activate Invisibility with a dedicated V key binding (8 seconds; 25-second cooldown). The ability is handled and validated on the server; no ability item is required.
 - Symbiotes emit dark ink particles.
 - Autonomous background tendrils can target attackers in all 360 degrees. They remember entities that hit the bonded player or were hit by the player, prioritize the nearest valid target, and attack only one target at a time. They deal damage and knock the target back; no item or activation key is needed.
-- A client player render layer applies a black symbiote texture with large white eyes to exposed player model parts; armor-covered parts are left to the armor renderer.
+- A client player render layer applies a grayscale-black symbiote texture with large white eyes to exposed player model parts; armor-covered parts are left to the armor renderer.
+- Free-roaming symbiotes now use a low, irregular, lobe-shaped organic model with subtle movement and enlarged white eyes. Its body is tinted neutral black rather than purple.
 
 ## Not implemented yet
 - Natural nest generation in abandoned mineshafts.
@@ -22,7 +23,6 @@ An early Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 - Web ability with a dedicated key binding and a projectile that wraps and immobilizes enemies.
 - Wall-climbing ability with its own key binding.
 - Full continuous thin-thread tendril model/rendering (current strike feedback uses short-lived dark particles).
-- Full custom organic symbiote entity model and animations.
 
 ## Controls
 - V: Invisibility (only while bonded). Controls can be changed in Minecraft's Controls menu.
