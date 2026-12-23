@@ -1,0 +1,1 @@
+Client-side rendering is not implemented yet. Planned: black animated symbiote entity renderer and a player render layer for the bonded liquid-like coating.
