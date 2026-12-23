@@ -18,9 +18,9 @@ An early Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 - Ten-second black-screen bonding transition and liquid-drip transition animation.
 - Extra player health pool and detachment/death logic when that pool is depleted.
 - Web ability with a dedicated key binding and a projectile that wraps and immobilizes enemies.
-- Autonomous radial tendril ability with its own key binding, knockback and damage.
+- Autonomous background tendrils: they retaliate against the last living entity that hit the bonded player or was hit by the player. They focus one target at a time, deal damage and knock the target back; this is passive and has no item or activation key.
 - Wall-climbing ability with its own key binding.
-- Thin animated thread-like tendril rendering.
+- Full continuous thin-thread tendril model/rendering (current strike feedback uses short-lived dark particles).
 - Full custom organic symbiote entity model and animations.
 
 ## Controls
