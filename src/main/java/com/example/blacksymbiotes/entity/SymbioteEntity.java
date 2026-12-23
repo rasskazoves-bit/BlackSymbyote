@@ -53,9 +53,9 @@ public class SymbioteEntity extends Monster {
         player.getPersistentData().putBoolean(BONDED_KEY, true);
         player.getPersistentData().putInt("BlackSymbiotes_BondLevel", 1);
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, -1, 0, false, false, true));
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 30, 0, false, false, true));
-        player.addEffect(new MobEffectInstance(MobEffects.JUMP, 20 * 60 * 30, 0, false, false, true));
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60 * 30, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, -1, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.JUMP, -1, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, -1, 0, false, false, true));
         discard();
     }
 
