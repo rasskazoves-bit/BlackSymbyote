@@ -27,6 +27,7 @@ public class SymbioteAbilityItem extends Item {
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 8, 1, false, true, true));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 8, 1, false, true, true));
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5, 0, false, true, true));
+            player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20 * 8, 0, false, false, true));
             level.playSound(null, player.blockPosition(), SoundEvents.SLIME_BLOCK_FALL,
                 SoundSource.PLAYERS, 0.8F, 0.65F);
             for (int i = 0; i < 18; i++) {
