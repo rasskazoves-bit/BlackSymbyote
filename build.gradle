@@ -27,3 +27,33 @@ minecraft {
 repositories { mavenCentral() }
 dependencies { minecraft 'net.minecraftforge:forge:1.18.2-40.2.21' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Keep the texture sources as text in Git; generate the PNG resources before processing assets.
+def generatedSymbioteTextures = layout.buildDirectory.dir('generated/symbioteTextures')
+sourceSets.main.resources.srcDir(generatedSymbioteTextures)
+
+tasks.register('generateSymbioteTextures') {
+    inputs.files(
+        'src/main/texture_sources/symbiote_nest.png.b64',
+        'src/main/texture_sources/symbiote_claw.png.b64'
+    )
+    outputs.dir(generatedSymbioteTextures)
+    doLast {
+        def outputRoot = generatedSymbioteTextures.get().asFile
+        def textures = [
+            'symbiote_nest.png': 'src/main/texture_sources/symbiote_nest.png.b64',
+            'symbiote_claw.png': 'src/main/texture_sources/symbiote_claw.png.b64'
+        ]
+        textures.each { textureName, sourcePath ->
+            def targetDir = new File(outputRoot, 'assets/blacksymbiotes/textures/' +
+                (textureName == 'symbiote_nest.png' ? 'block' : 'item'))
+            targetDir.mkdirs()
+            new File(targetDir, textureName).bytes =
+                java.util.Base64.decoder.decode(file(sourcePath).text.trim())
+        }
+    }
+}
+
+tasks.named('processResources').configure {
+    dependsOn tasks.named('generateSymbioteTextures')
+}
