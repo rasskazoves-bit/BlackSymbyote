@@ -19,6 +19,8 @@ jobs:
           java-version: '17'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '7.5.1'
       - name: Build mod
         run: gradle build --no-daemon
       - name: Upload mod JAR
