@@ -183,8 +183,11 @@ public final class SymbioteBondHandler {
     }
 
     private static void addIfMissing(Player player, MobEffect effect) {
-        if (!player.hasEffect(effect)) {
-            player.addEffect(new MobEffectInstance(effect, -1, 0, false, false, true));
+        MobEffectInstance current = player.getEffect(effect);
+        if (current == null || current.getDuration() != -1) {
+            // Keep a stronger existing amplifier, but never let a bonded effect expire.
+            int amplifier = current == null ? 0 : Math.max(0, current.getAmplifier());
+            player.addEffect(new MobEffectInstance(effect, -1, amplifier, false, false, true));
         }
     }
 
