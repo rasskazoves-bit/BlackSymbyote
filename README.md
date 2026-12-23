@@ -7,6 +7,7 @@ An early Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 - Hitting the nest releases a symbiote.
 - The symbiote hunts nearby non-creative, non-spectator players and bonds on contact.
 - Bonding grants Strength, Speed, Jump Boost and Resistance with infinite duration.
+- Bonded players have those four passive effects restored if removed, and the bonded state/effects are restored after death and respawn.
 - A dead symbiote drops a Symbiote Nest item.
 - The standalone symbiote has 8 health points (4 hearts).
 - Bonded players can activate Invisibility with a dedicated V key binding (8 seconds; 25-second cooldown). The ability is handled and validated on the server; no ability item is required.
