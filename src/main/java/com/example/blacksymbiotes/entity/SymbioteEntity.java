@@ -16,35 +16,46 @@ import java.util.Comparator;
 import java.util.EnumSet;
 
 public class SymbioteEntity extends Monster {
-    public SymbioteEntity(EntityType<? extends Monster> type, Level level) { super(type, level); }
+    private static final String BONDED_KEY = "BlackSymbiotes_Bonded";
+
+    public SymbioteEntity(EntityType<? extends Monster> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+        xpReward = 0;
+    }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-            .add(Attributes.MAX_HEALTH, 18.0)
-            .add(Attributes.MOVEMENT_SPEED, 0.30)
-            .add(Attributes.ATTACK_DAMAGE, 3.0)
-            .add(Attributes.FOLLOW_RANGE, 24.0);
+            .add(Attributes.MAX_HEALTH, 24.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.34)
+            .add(Attributes.ATTACK_DAMAGE, 2.0)
+            .add(Attributes.ARMOR, 4.0)
+            .add(Attributes.FOLLOW_RANGE, 32.0)
+            .add(Attributes.KNOCKBACK_RESISTANCE, 0.65);
     }
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new HuntPlayerGoal(this));
+        goalSelector.addGoal(1, new HuntPlayerGoal(this));
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide && tickCount % 8 == 0) {
-            level.addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.2, getZ(), 0, 0.015, 0);
+        if (!level.isClientSide && tickCount % 4 == 0) {
+            level.addParticle(ParticleTypes.SQUID_INK, getX(), getY() + 0.15, getZ(),
+                (random.nextDouble() - 0.5) * 0.035, 0.015, (random.nextDouble() - 0.5) * 0.035);
         }
     }
 
     public void bond(Player player) {
-        if (level.isClientSide || player.getPersistentData().getBoolean("BlackSymbiotes_Bonded")) return;
-        player.getPersistentData().putBoolean("BlackSymbiotes_Bonded", true);
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60 * 10, 0, false, false, true));
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 10, 0, false, false, true));
-        player.addEffect(new MobEffectInstance(MobEffects.JUMP, 20 * 60 * 10, 0, false, false, true));
+        if (level.isClientSide || !player.isAlive() || player.getPersistentData().getBoolean(BONDED_KEY)) return;
+        player.getPersistentData().putBoolean(BONDED_KEY, true);
+        player.getPersistentData().putInt("BlackSymbiotes_BondLevel", 1);
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60 * 30, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 30, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.JUMP, 20 * 60 * 30, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60 * 30, 0, false, false, true));
         discard();
     }
 
@@ -58,14 +69,14 @@ public class SymbioteEntity extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); }
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) { super.readAdditionalSaveData(tag); }
+    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return super.hurt(source, amount);
+    }
 
     private static class HuntPlayerGoal extends Goal {
         private final SymbioteEntity mob;
         private Player target;
+        private int repathDelay;
 
         HuntPlayerGoal(SymbioteEntity mob) {
             this.mob = mob;
@@ -74,24 +85,35 @@ public class SymbioteEntity extends Monster {
 
         @Override
         public boolean canUse() {
-            target = mob.level.getEntitiesOfClass(Player.class, mob.getBoundingBox().inflate(24),
-                p -> p.isAlive() && !p.getPersistentData().getBoolean("BlackSymbiotes_Bonded"))
+            target = mob.level.getEntitiesOfClass(Player.class, mob.getBoundingBox().inflate(32),
+                p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
+                    && !p.getPersistentData().getBoolean(BONDED_KEY))
                 .stream().min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
             return target != null;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return target != null && target.isAlive() && mob.distanceToSqr(target) < 30 * 30
-                && !target.getPersistentData().getBoolean("BlackSymbiotes_Bonded");
+            return target != null && target.isAlive() && !target.isCreative() && !target.isSpectator()
+                && mob.distanceToSqr(target) < 40 * 40
+                && !target.getPersistentData().getBoolean(BONDED_KEY);
+        }
+
+        @Override
+        public void stop() {
+            target = null;
+            mob.getNavigation().stop();
         }
 
         @Override
         public void tick() {
             if (target == null) return;
             mob.getLookControl().setLookAt(target, 30, 30);
-            mob.getNavigation().moveTo(target, 1.15);
-            if (mob.distanceToSqr(target) < 2.2) mob.bond(target);
+            if (--repathDelay <= 0) {
+                repathDelay = 4;
+                mob.getNavigation().moveTo(target, 1.2);
+            }
+            if (mob.distanceToSqr(target) < 2.6) mob.bond(target);
         }
     }
 }
