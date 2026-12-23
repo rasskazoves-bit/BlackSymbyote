@@ -24,6 +24,18 @@ public class BlackSymbiotes {
     @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = net.minecraftforge.api.distmarker.Dist.CLIENT)
     public static class ClientModEvents {
         @SubscribeEvent
+        public static void addPlayerLayers(net.minecraftforge.client.event.EntityRenderersEvent.AddLayers event) {
+            net.minecraft.client.renderer.entity.player.PlayerRenderer defaultRenderer = event.getSkin("default");
+            net.minecraft.client.renderer.entity.player.PlayerRenderer slimRenderer = event.getSkin("slim");
+            if (defaultRenderer != null) {
+                defaultRenderer.addLayer(new com.example.blacksymbiotes.client.SymbiotePlayerLayer(defaultRenderer));
+            }
+            if (slimRenderer != null) {
+                slimRenderer.addLayer(new com.example.blacksymbiotes.client.SymbiotePlayerLayer(slimRenderer));
+            }
+        }
+
+        @SubscribeEvent
         public static void registerRenderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ModEntities.SYMBIOTE.get(), com.example.blacksymbiotes.client.SymbioteRenderer::new);
         }
