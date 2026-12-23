@@ -1,23 +1,22 @@
-# Black Symbiotes
+# Black Symbiotes (Forge 1.18.2)
 
-Minecraft Forge mod for **1.18.2** (Java 17).
+A Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 
-Black alien symbiotes hide as dormant nests, awaken when struck, hunt nearby players and bond on contact.
-
-## Current prototype features
-- Registered symbiote nest block and item.
-- Striking a nest spawns a symbiote entity and removes the nest.
-- Symbiote seeks the nearest unbonded player and bonds on contact.
-- Bond currently grants Strength, Speed and Jump Boost for 10 minutes.
+## Current gameplay
+- A Symbiote Nest block can be placed from the Decorations creative tab.
+- Hitting the nest releases a symbiote. It hunts nearby non-creative, non-spectator players and bonds on contact.
+- Bonding grants Strength, Speed, Jump Boost and Resistance for 30 minutes.
+- The **Symbiote Tendril** item is available in the Combat creative tab. While bonded, right-click it to trigger a short burst of enhanced Strength, Speed and Regeneration. Cooldown: 25 seconds.
+- Symbiotes emit dark ink particles while moving.
 
 ## Build
-1. Install JDK 17.
-2. Run `./gradlew genIntellijRuns` (or `gradlew genIntellijRuns` on Windows).
-3. Run `./gradlew build`.
-4. The mod JAR is generated in `build/libs/`.
+Requires Java 17 and Gradle. From the project root run:
 
-Minecraft: 1.18.2  
-Forge: 40.2.21
+```bash
+gradle build
+```
 
-## Work in progress
-This is an early gameplay prototype, not a finished release. Natural generation in abandoned mineshafts, custom black entity/player rendering, liquid-like animation, tendrils, full ability set and multiplayer persistence still need implementation and testing.
+The compiled JAR is written to `build/libs/`. A GitHub Actions workflow builds the project on pushes and pull requests and uploads the JAR as an artifact.
+
+## Current limitations / next steps
+This is still an early gameplay prototype. Natural generation inside abandoned mineshafts, custom black-liquid player/entity models, animations, sounds and a full symbiote ability set are not implemented yet. The item model currently expects a texture at `assets/blacksymbiotes/textures/item/symbiote_claw.png`; a custom texture still needs to be added. The project has not yet been confirmed by a successful CI build.
