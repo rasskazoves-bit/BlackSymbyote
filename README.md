@@ -19,7 +19,6 @@ An early Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 ## Not implemented yet
 - Natural nest generation in abandoned mineshafts.
 - Ten-second black-screen bonding transition and liquid-drip transition animation.
--
 - Web ability with a dedicated key binding and a projectile that wraps and immobilizes enemies.
 - Wall-climbing ability with its own key binding.
 - Full continuous thin-thread tendril model/rendering (current strike feedback uses short-lived dark particles).
