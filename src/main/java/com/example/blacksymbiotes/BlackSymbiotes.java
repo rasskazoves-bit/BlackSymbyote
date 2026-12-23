@@ -38,6 +38,12 @@ public class BlackSymbiotes {
         }
 
         @SubscribeEvent
+        public static void registerLayerDefinitions(net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
+            event.registerLayerDefinition(com.example.blacksymbiotes.client.SymbioteModel.LAYER_LOCATION,
+                com.example.blacksymbiotes.client.SymbioteModel::createBodyLayer);
+        }
+
+        @SubscribeEvent
         public static void registerRenderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ModEntities.SYMBIOTE.get(), com.example.blacksymbiotes.client.SymbioteRenderer::new);
         }
