@@ -2,6 +2,7 @@ package com.example.blacksymbiotes.combat;
 
 import com.example.blacksymbiotes.BlackSymbiotes;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,17 +15,16 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.UUID;
 
 /**
- * Autonomous symbiote tendrils retaliate against the last living attacker or
- * the last living entity damaged by the bonded player. Only one target is
- * tracked and attacked at a time.
+ * Autonomous symbiote tendrils retaliate against living entities that hit the
+ * bonded player or were hit by the player. Targets are handled one at a time.
  */
 @Mod.EventBusSubscriber(modid = BlackSymbiotes.MODID)
 public final class SymbioteTendrilHandler {
     private static final String BONDED_KEY = "BlackSymbiotes_Bonded";
+    private static final String TARGETS_KEY = "BlackSymbiotes_TendrilTargets";
     private static final String TARGET_KEY = "BlackSymbiotes_TendrilTarget";
     private static final String NEXT_ATTACK_KEY = "BlackSymbiotes_TendrilNextAttack";
-    private static final double MAX_RANGE = 12.0D;
-    private static final double MAX_RANGE_SQR = MAX_RANGE * MAX_RANGE;
+    private static final double MAX_RANGE_SQR = 12.0D * 12.0D;
     private static final long ATTACK_INTERVAL_TICKS = 20L;
     private static final float TENDRIL_DAMAGE = 2.0F;
 
@@ -41,23 +41,30 @@ public final class SymbioteTendrilHandler {
             && bondedPlayer.getPersistentData().getBoolean(BONDED_KEY)) {
             LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity living
                 ? living : null;
-            setTarget(bondedPlayer, attacker);
+            addTarget(bondedPlayer, attacker);
         }
 
         if (event.getSource().getEntity() instanceof Player attacker
             && attacker.getPersistentData().getBoolean(BONDED_KEY)) {
-            setTarget(attacker, victim);
+            addTarget(attacker, victim);
         }
     }
 
-    private static void setTarget(Player player, LivingEntity target) {
+    private static void addTarget(Player player, LivingEntity target) {
         if (target == null || target == player || !target.isAlive()
             || target.level != player.level || target.distanceToSqr(player) > MAX_RANGE_SQR) {
             return;
         }
-        player.getPersistentData().putString(TARGET_KEY, target.getUUID().toString());
-        // Start the tendril response promptly after the combat event.
-        player.getPersistentData().putLong(NEXT_ATTACK_KEY, player.level.getGameTime());
+
+        ListTag targets = player.getPersistentData().getList(TARGETS_KEY, 8);
+        String id = target.getUUID().toString();
+        if (!targets.contains(net.minecraft.nbt.StringTag.valueOf(id))) {
+            targets.add(net.minecraft.nbt.StringTag.valueOf(id));
+        }
+        player.getPersistentData().put(TARGETS_KEY, targets);
+        if (player.getPersistentData().getString(TARGET_KEY).isEmpty()) {
+            player.getPersistentData().putLong(NEXT_ATTACK_KEY, player.level.getGameTime());
+        }
     }
 
     @SubscribeEvent
@@ -68,32 +75,19 @@ public final class SymbioteTendrilHandler {
         }
 
         if (!player.getPersistentData().getBoolean(BONDED_KEY)) {
-            player.getPersistentData().remove(TARGET_KEY);
-            player.getPersistentData().remove(NEXT_ATTACK_KEY);
+            clearTargets(player);
             return;
         }
-
-        String targetId = player.getPersistentData().getString(TARGET_KEY);
-        if (targetId.isEmpty()) {
-            return;
-        }
-
-        UUID uuid;
-        try {
-            uuid = UUID.fromString(targetId);
-        } catch (IllegalArgumentException ignored) {
-            player.getPersistentData().remove(TARGET_KEY);
-            return;
-        }
-
         if (!(player.level instanceof ServerLevel serverLevel)) {
             return;
         }
-        LivingEntity target = serverLevel.getEntity(uuid) instanceof LivingEntity living
-            ? living : null;
-        if (target == null || !target.isAlive() || target == player
-            || target.distanceToSqr(player) > MAX_RANGE_SQR) {
+
+        ListTag targets = player.getPersistentData().getList(TARGETS_KEY, 8);
+        LivingEntity target = getActiveTarget(serverLevel, player, targets);
+        if (target == null) {
             player.getPersistentData().remove(TARGET_KEY);
+            player.getPersistentData().remove(NEXT_ATTACK_KEY);
+            player.getPersistentData().put(TARGETS_KEY, targets);
             return;
         }
 
@@ -103,13 +97,70 @@ public final class SymbioteTendrilHandler {
         }
         player.getPersistentData().putLong(NEXT_ATTACK_KEY, now + ATTACK_INTERVAL_TICKS);
 
-        // A single target is damaged once per second; the tendrils do not
-        // independently select or hit any other entity during this attack.
+        // Only the active target is hit; queued targets wait their turn.
         target.hurt(DamageSource.playerAttack(player), TENDRIL_DAMAGE);
         target.knockback(0.35D,
             player.getX() - target.getX(),
             player.getZ() - target.getZ());
         renderTendrilStrike(serverLevel, player, target);
+
+        if (!target.isAlive()) {
+            removeTarget(targets, target.getUUID().toString());
+            player.getPersistentData().remove(TARGET_KEY);
+            player.getPersistentData().putLong(NEXT_ATTACK_KEY, now + 5L);
+            player.getPersistentData().put(TARGETS_KEY, targets);
+        }
+    }
+
+    private static LivingEntity getActiveTarget(ServerLevel level, Player player, ListTag targets) {
+        String activeId = player.getPersistentData().getString(TARGET_KEY);
+        if (!activeId.isEmpty()) {
+            LivingEntity active = findValidTarget(level, player, activeId);
+            if (active != null) {
+                return active;
+            }
+            removeTarget(targets, activeId);
+            player.getPersistentData().remove(TARGET_KEY);
+        }
+
+        while (!targets.isEmpty()) {
+            String nextId = targets.getString(0);
+            LivingEntity next = findValidTarget(level, player, nextId);
+            if (next != null) {
+                player.getPersistentData().putString(TARGET_KEY, nextId);
+                return next;
+            }
+            targets.remove(0);
+        }
+        return null;
+    }
+
+    private static LivingEntity findValidTarget(ServerLevel level, Player player, String id) {
+        try {
+            UUID uuid = UUID.fromString(id);
+            if (level.getEntity(uuid) instanceof LivingEntity living
+                && living.isAlive() && living != player
+                && living.distanceToSqr(player) <= MAX_RANGE_SQR) {
+                return living;
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Invalid or stale UUIDs are discarded from the queue.
+        }
+        return null;
+    }
+
+    private static void removeTarget(ListTag targets, String id) {
+        for (int i = targets.size() - 1; i >= 0; i--) {
+            if (targets.getString(i).equals(id)) {
+                targets.remove(i);
+            }
+        }
+    }
+
+    private static void clearTargets(Player player) {
+        player.getPersistentData().remove(TARGETS_KEY);
+        player.getPersistentData().remove(TARGET_KEY);
+        player.getPersistentData().remove(NEXT_ATTACK_KEY);
     }
 
     private static void renderTendrilStrike(ServerLevel level, Player player, LivingEntity target) {
