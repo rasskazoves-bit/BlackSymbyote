@@ -1,0 +1,31 @@
+package com.example.blacksymbiotes;
+
+import com.example.blacksymbiotes.entity.SymbioteEntity;
+import com.example.blacksymbiotes.registry.ModBlocks;
+import com.example.blacksymbiotes.registry.ModEntities;
+import com.example.blacksymbiotes.registry.ModItems;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+@Mod(BlackSymbiotes.MODID)
+public class BlackSymbiotes {
+    public static final String MODID = "blacksymbiotes";
+
+    public BlackSymbiotes() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModBlocks.BLOCKS.register(bus);
+        ModItems.ITEMS.register(bus);
+        ModEntities.ENTITIES.register(bus);
+    }
+
+    @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static class ModEvents {
+        @SubscribeEvent
+        public static void registerAttributes(EntityAttributeCreationEvent event) {
+            event.put(ModEntities.SYMBIOTE.get(), SymbioteEntity.createAttributes().build());
+        }
+    }
+}
