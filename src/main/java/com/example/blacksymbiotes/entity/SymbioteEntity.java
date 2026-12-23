@@ -1,5 +1,7 @@
 package com.example.blacksymbiotes.entity;
 
+import com.example.blacksymbiotes.combat.SymbioteBondHandler;
+
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -50,12 +52,7 @@ public class SymbioteEntity extends Monster {
 
     public void bond(Player player) {
         if (level.isClientSide || !player.isAlive() || player.getPersistentData().getBoolean(BONDED_KEY)) return;
-        player.getPersistentData().putBoolean(BONDED_KEY, true);
-        player.getPersistentData().putInt("BlackSymbiotes_BondLevel", 1);
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, -1, 0, false, false, true));
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, -1, 0, false, false, true));
-        player.addEffect(new MobEffectInstance(MobEffects.JUMP, -1, 0, false, false, true));
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, -1, 0, false, false, true));
+        SymbioteBondHandler.establishBond(player);
         discard();
     }
 
