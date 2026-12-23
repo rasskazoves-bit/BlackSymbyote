@@ -15,8 +15,9 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.UUID;
 
 /**
- * Autonomous symbiote tendrils retaliate against living entities that hit the
- * bonded player or were hit by the player. Targets are handled one at a time.
+ * Autonomous 360-degree symbiote tendrils retaliate against entities that hit
+ * the bonded player or were hit by the player. They always focus the nearest
+ * valid remembered target, attacking only one target at a time.
  */
 @Mod.EventBusSubscriber(modid = BlackSymbiotes.MODID)
 public final class SymbioteTendrilHandler {
@@ -83,13 +84,17 @@ public final class SymbioteTendrilHandler {
         }
 
         ListTag targets = player.getPersistentData().getList(TARGETS_KEY, 8);
-        LivingEntity target = getActiveTarget(serverLevel, player, targets);
+        LivingEntity target = getNearestTarget(serverLevel, player, targets);
+        player.getPersistentData().put(TARGETS_KEY, targets);
         if (target == null) {
             player.getPersistentData().remove(TARGET_KEY);
             player.getPersistentData().remove(NEXT_ATTACK_KEY);
-            player.getPersistentData().put(TARGETS_KEY, targets);
             return;
         }
+
+        // Re-evaluate the nearest target every tick, so a closer attacker can
+        // take priority immediately, regardless of which direction it is in.
+        player.getPersistentData().putString(TARGET_KEY, target.getUUID().toString());
 
         long now = player.level.getGameTime();
         if (now < player.getPersistentData().getLong(NEXT_ATTACK_KEY)) {
@@ -97,7 +102,7 @@ public final class SymbioteTendrilHandler {
         }
         player.getPersistentData().putLong(NEXT_ATTACK_KEY, now + ATTACK_INTERVAL_TICKS);
 
-        // Only the active target is hit; queued targets wait their turn.
+        // Only the nearest selected target is hit; all other remembered targets wait.
         target.hurt(DamageSource.playerAttack(player), TENDRIL_DAMAGE);
         target.knockback(0.35D,
             player.getX() - target.getX(),
@@ -112,27 +117,25 @@ public final class SymbioteTendrilHandler {
         }
     }
 
-    private static LivingEntity getActiveTarget(ServerLevel level, Player player, ListTag targets) {
-        String activeId = player.getPersistentData().getString(TARGET_KEY);
-        if (!activeId.isEmpty()) {
-            LivingEntity active = findValidTarget(level, player, activeId);
-            if (active != null) {
-                return active;
-            }
-            removeTarget(targets, activeId);
-            player.getPersistentData().remove(TARGET_KEY);
-        }
+    private static LivingEntity getNearestTarget(ServerLevel level, Player player, ListTag targets) {
+        LivingEntity nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
 
-        while (!targets.isEmpty()) {
-            String nextId = targets.getString(0);
-            LivingEntity next = findValidTarget(level, player, nextId);
-            if (next != null) {
-                player.getPersistentData().putString(TARGET_KEY, nextId);
-                return next;
+        for (int i = targets.size() - 1; i >= 0; i--) {
+            String id = targets.getString(i);
+            LivingEntity candidate = findValidTarget(level, player, id);
+            if (candidate == null) {
+                targets.remove(i);
+                continue;
             }
-            targets.remove(0);
+
+            double distance = player.distanceToSqr(candidate);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = candidate;
+            }
         }
-        return null;
+        return nearest;
     }
 
     private static LivingEntity findValidTarget(ServerLevel level, Player player, String id) {
@@ -144,7 +147,7 @@ public final class SymbioteTendrilHandler {
                 return living;
             }
         } catch (IllegalArgumentException ignored) {
-            // Invalid or stale UUIDs are discarded from the queue.
+            // Invalid or stale UUIDs are discarded from the target list.
         }
         return null;
     }
@@ -164,14 +167,24 @@ public final class SymbioteTendrilHandler {
     }
 
     private static void renderTendrilStrike(ServerLevel level, Player player, LivingEntity target) {
-        double startX = player.getX();
+        double dx = target.getX() - player.getX();
+        double dz = target.getZ() - player.getZ();
+        double horizontalLength = Math.sqrt(dx * dx + dz * dz);
+        if (horizontalLength < 0.001D) {
+            horizontalLength = 1.0D;
+        }
+        dx /= horizontalLength;
+        dz /= horizontalLength;
+
+        // Tendrils emerge from the side of the player's body facing the target.
+        // No front-facing check is used: targets can be selected in all 360 degrees.
+        double startX = player.getX() + dx * 0.38D;
         double startY = player.getY() + player.getBbHeight() * 0.65D;
-        double startZ = player.getZ();
+        double startZ = player.getZ() + dz * 0.38D;
         double endX = target.getX();
         double endY = target.getY() + target.getBbHeight() * 0.55D;
         double endZ = target.getZ();
 
-        // Short-lived dark particles trace the tendril's strike path.
         for (int i = 1; i <= 8; i++) {
             double progress = i / 9.0D;
             level.sendParticles(ParticleTypes.SQUID_INK,
