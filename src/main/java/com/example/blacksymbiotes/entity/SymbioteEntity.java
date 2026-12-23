@@ -26,7 +26,7 @@ public class SymbioteEntity extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-            .add(Attributes.MAX_HEALTH, 24.0)
+            .add(Attributes.MAX_HEALTH, 8.0)
             .add(Attributes.MOVEMENT_SPEED, 0.34)
             .add(Attributes.ATTACK_DAMAGE, 2.0)
             .add(Attributes.ARMOR, 4.0)
@@ -52,11 +52,19 @@ public class SymbioteEntity extends Monster {
         if (level.isClientSide || !player.isAlive() || player.getPersistentData().getBoolean(BONDED_KEY)) return;
         player.getPersistentData().putBoolean(BONDED_KEY, true);
         player.getPersistentData().putInt("BlackSymbiotes_BondLevel", 1);
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60 * 30, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, -1, 0, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 30, 0, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.JUMP, 20 * 60 * 30, 0, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60 * 30, 0, false, false, true));
         discard();
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(net.minecraft.world.damagesource.DamageSource source, int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        if (!level.isClientSide) {
+            spawnAtLocation(com.example.blacksymbiotes.registry.ModItems.SYMBIOTE_NEST_ITEM.get());
+        }
     }
 
     @Override
