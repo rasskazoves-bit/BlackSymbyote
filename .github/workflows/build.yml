@@ -16,7 +16,9 @@ concurrency:
 
 jobs:
   build:
+    name: Build and verify Forge mod
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -26,15 +28,40 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
 
-      - name: Set up Gradle
+      - name: Set up Gradle 7.5.1
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '7.5.1'
+          cache-provider: basic
+
+      - name: Verify build toolchain
+        run: |
+          java -version
+          gradle --version
 
       - name: Build mod
-        run: gradle build --no-daemon
+        run: gradle clean build --no-daemon
+
+      - name: Verify distributable JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          jars=(build/libs/*.jar)
+
+          if (( ${#jars[@]} == 0 )); then
+            echo "::error::Gradle produced no JAR files in build/libs/"
+            exit 1
+          fi
+
+          for jar_file in "${jars[@]}"; do
+            echo "Checking ${jar_file}"
+            jar tf "${jar_file}" | grep -Fxq 'META-INF/mods.toml'
+            jar tf "${jar_file}" | grep -Fxq 'pack.mcmeta'
+            jar tf "${jar_file}" | grep -Fxq 'assets/blacksymbiotes/textures/block/symbiote_nest.png'
+            jar tf "${jar_file}" | grep -Fxq 'assets/blacksymbiotes/textures/entity/symbiote_player.png'
+          done
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v7
@@ -42,3 +69,4 @@ jobs:
           name: BlackSymbiotes-Forge-1.18.2
           path: build/libs/*.jar
           if-no-files-found: error
+          retention-days: 30
