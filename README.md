@@ -15,7 +15,7 @@ An early Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 - Symbiotes emit dark ink particles.
 - Autonomous background tendrils can target attackers in all 360 degrees. They remember entities that hit the bonded player or were hit by the player, prioritize the nearest valid target, and attack only one target at a time. They deal damage and knock the target back; no item or activation key is needed.
 - A client player render layer applies a grayscale-black symbiote texture with large white eyes to exposed player model parts; armor-covered parts are left to the armor renderer.
-- Free-roaming symbiotes now use a low, irregular, lobe-shaped organic model with subtle movement and enlarged white eyes. Its body is tinted neutral black rather than purple.
+- Free-roaming symbiotes use a low, irregular, multi-lobed organic model with subtle movement and enlarged white eyes. The body is tinted neutral black rather than purple.
 
 ## Not implemented yet
 - Natural nest generation in abandoned mineshafts.
@@ -37,7 +37,7 @@ From the project root run:
 gradle build
 ```
 
-The compiled JAR is written to `build/libs/`. GitHub Actions builds the project on pushes and pull requests and uploads the JAR as an artifact. Nest and player textures are generated from Base64 source files during resource processing.
+The compiled JAR is written to `build/libs/`. GitHub Actions builds the project on pushes and pull requests and uploads the JAR as an artifact. Nest, player and standalone symbiote textures are generated from Base64 source files during resource processing.
 
 ## Testing note
 The current CI workflow confirms Gradle compilation and artifact upload. It does not replace an in-game test on a Minecraft Forge 1.18.2 client. Player overlay appearance, armor interaction, key input and gameplay behavior still require client testing.
