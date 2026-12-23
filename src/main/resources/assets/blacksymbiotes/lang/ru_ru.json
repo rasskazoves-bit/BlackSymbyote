@@ -1,5 +1,6 @@
 {
   "block.blacksymbiotes.symbiote_nest": "Гнездо симбиота",
   "item.blacksymbiotes.symbiote_nest": "Гнездо симбиота",
-  "item.blacksymbiotes.symbiote_claw": "Щупальце симбиота"
+  "key.categories.blacksymbiotes": "Симбиот",
+  "key.blacksymbiotes.invisibility": "Невидимость"
 }

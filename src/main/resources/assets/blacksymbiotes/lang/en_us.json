@@ -1,5 +1,6 @@
 {
   "block.blacksymbiotes.symbiote_nest": "Symbiote Nest",
   "item.blacksymbiotes.symbiote_nest": "Symbiote Nest",
-  "item.blacksymbiotes.symbiote_claw": "Symbiote Tendril"
+  "key.categories.blacksymbiotes": "Symbiote",
+  "key.blacksymbiotes.invisibility": "Invisibility"
 }

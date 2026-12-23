@@ -1,6 +1,7 @@
 package com.example.blacksymbiotes;
 
 import com.example.blacksymbiotes.entity.SymbioteEntity;
+import com.example.blacksymbiotes.network.SymbioteNetwork;
 import com.example.blacksymbiotes.registry.ModBlocks;
 import com.example.blacksymbiotes.registry.ModEntities;
 import com.example.blacksymbiotes.registry.ModItems;
@@ -19,6 +20,7 @@ public class BlackSymbiotes {
         ModBlocks.BLOCKS.register(bus);
         ModItems.ITEMS.register(bus);
         ModEntities.ENTITIES.register(bus);
+        SymbioteNetwork.register();
     }
 
     @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = net.minecraftforge.api.distmarker.Dist.CLIENT)
