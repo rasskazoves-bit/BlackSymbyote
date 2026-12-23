@@ -49,35 +49,35 @@ public class SymbioteModel extends EntityModel<SymbioteEntity> {
             CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-6.0F, -2.0F, -5.0F, 12.0F, 5.0F, 10.0F,
                     new CubeDeformation(1.0F)),
-            PartPose.offset(0.0F, 15.0F, 0.0F));
+            PartPose.offset(0.0F, 6.5F, 0.0F));
 
         root.addOrReplaceChild("left_lobe",
             CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F,
                     new CubeDeformation(0.8F)),
-            PartPose.offset(-5.0F, 15.0F, 2.0F));
+            PartPose.offset(-5.0F, 6.5F, 2.0F));
 
         root.addOrReplaceChild("right_lobe",
             CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-3.0F, -1.0F, -3.0F, 6.0F, 3.0F, 6.0F,
                     new CubeDeformation(0.8F)),
-            PartPose.offset(5.0F, 15.0F, 2.0F));
+            PartPose.offset(5.0F, 6.5F, 2.0F));
 
         root.addOrReplaceChild("front_lobe",
             CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-2.5F, -1.0F, -2.5F, 5.0F, 3.0F, 5.0F,
                     new CubeDeformation(0.7F)),
-            PartPose.offset(0.0F, 16.0F, -5.0F));
+            PartPose.offset(0.0F, 7.5F, -5.0F));
 
         root.addOrReplaceChild("left_eye",
             CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-1.5F, -1.25F, -0.7F, 3.0F, 2.5F, 1.4F),
-            PartPose.offset(-2.2F, 13.0F, -5.4F));
+            PartPose.offset(-2.2F, 4.5F, -5.4F));
 
         root.addOrReplaceChild("right_eye",
             CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-1.5F, -1.25F, -0.7F, 3.0F, 2.5F, 1.4F),
-            PartPose.offset(2.2F, 13.0F, -5.4F));
+            PartPose.offset(2.2F, 4.5F, -5.4F));
 
         return LayerDefinition.create(mesh, 16, 16);
     }

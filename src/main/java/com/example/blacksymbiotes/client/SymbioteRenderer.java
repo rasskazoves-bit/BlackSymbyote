@@ -3,6 +3,7 @@ package com.example.blacksymbiotes.client;
 import com.example.blacksymbiotes.BlackSymbiotes;
 import com.example.blacksymbiotes.entity.SymbioteEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -26,6 +27,7 @@ public class SymbioteRenderer extends EntityRenderer<SymbioteEntity> {
     public void render(SymbioteEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         poseStack.translate(0.0D, 0.02D, 0.0D);
         model.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTick, entityYaw, 0.0F);
 
