@@ -14,6 +14,9 @@ An early Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 - The selected tendril target is synchronized to the bonded player's client; three thin black strands are rendered toward it.
 - A grayscale-black player overlay with large white eyes and a dark organic standalone symbiote model are registered.
 
+## Movement ability
+- Hold Left Alt while bonded and pressing against a wall to climb; movement is applied server-side.
+
 ## Web abilities
 Only bonded players can use web abilities. No ability item is required.
 - G: switch between Binding and Flight web modes.
@@ -24,7 +27,7 @@ Only bonded players can use web abilities. No ability item is required.
 All abilities are server-validated. Key bindings can be changed in Minecraft's Controls menu.
 
 ## Not implemented / still requiring in-game verification
-- Wall-climbing ability with its own key.
+- Actual Forge client verification of wall climbing and its key behavior.
 - Preventing durability loss for armor, weapons and tools while bonded.
 - Actual Forge client verification of natural nest placement, model/texture appearance, tendril rendering, web immobilization and grapple movement.
 
