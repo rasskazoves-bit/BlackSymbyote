@@ -5,6 +5,7 @@ An early Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 ## Implemented in code
 - A Symbiote Nest block can be placed from the Decorations creative tab.
 - Hitting the nest releases a symbiote.
+- A world-generation feature attempts nest placement inside vanilla abandoned mineshaft pieces (including mesa mineshafts), on open floor positions.
 - The symbiote hunts nearby non-creative, non-spectator players and bonds on contact.
 - Bonding grants Strength, Speed, Jump Boost and Resistance with infinite duration.
 - Bonded players have those four passive effects restored if removed, and the bonded state/effects are restored after death and respawn.
@@ -18,7 +19,6 @@ An early Minecraft Forge 1.18.2 mod prototype featuring hostile black symbiotes.
 - Free-roaming symbiotes use a low, irregular, multi-lobed organic model with subtle movement and enlarged white eyes. The body is tinted neutral black rather than purple.
 
 ## Not implemented yet
-- Natural nest generation in abandoned mineshafts.
 - Ten-second black-screen bonding transition and liquid-drip transition animation.
 - Web ability with a dedicated key binding and a projectile that wraps and immobilizes enemies.
 - Wall-climbing ability with its own key binding.
@@ -40,4 +40,4 @@ gradle build
 The compiled JAR is written to `build/libs/`. GitHub Actions builds the project on pushes and pull requests and uploads the JAR as an artifact. Nest, player and standalone symbiote textures are generated from Base64 source files during resource processing.
 
 ## Testing note
-The current CI workflow confirms Gradle compilation and artifact upload. It does not replace an in-game test on a Minecraft Forge 1.18.2 client. Player overlay appearance, armor interaction, key input and gameplay behavior still require client testing.
+The current CI workflow confirms Gradle compilation and artifact upload. It does not replace an in-game test on a Minecraft Forge 1.18.2 client. Player overlay appearance, armor interaction, key input, natural nest placement and gameplay behavior still require client testing.
