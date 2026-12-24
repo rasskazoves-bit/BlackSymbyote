@@ -45,7 +45,7 @@ public final class SymbioteWebHandler {
         if (!isBonded(player)) return;
         boolean flight = !player.getPersistentData().getBoolean(FLIGHT_MODE);
         player.getPersistentData().putBoolean(FLIGHT_MODE, flight);
-        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+        player.displayClientMessage(new net.minecraft.network.chat.TextComponent(
             flight ? "Режим паутины: полёт" : "Режим паутины: связывание"), true);
         player.level.playSound(null, player.blockPosition(), SoundEvents.SLIME_BLOCK_PLACE,
             SoundSource.PLAYERS, 0.55F, flight ? 1.25F : 0.85F);
@@ -116,7 +116,7 @@ public final class SymbioteWebHandler {
     }
 
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+    public static void onLivingTick(LivingEvent.LivingUpdateEvent event) {
         LivingEntity entity = event.getEntityLiving();
         long webbedUntil = entity.getPersistentData().getLong(WEBBED_UNTIL);
         if (webbedUntil == 0L) return;
