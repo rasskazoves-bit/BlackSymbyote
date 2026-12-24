@@ -5,6 +5,8 @@ import com.example.blacksymbiotes.network.SymbioteNetwork;
 import com.example.blacksymbiotes.registry.ModBlocks;
 import com.example.blacksymbiotes.registry.ModEntities;
 import com.example.blacksymbiotes.registry.ModItems;
+import com.example.blacksymbiotes.world.SymbioteWorldgen;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -20,6 +22,8 @@ public class BlackSymbiotes {
         ModBlocks.BLOCKS.register(bus);
         ModItems.ITEMS.register(bus);
         ModEntities.ENTITIES.register(bus);
+        SymbioteWorldgen.register(bus);
+        MinecraftForge.EVENT_BUS.addListener(SymbioteWorldgen::onBiomeLoading);
         SymbioteNetwork.register();
     }
 
