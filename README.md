@@ -27,9 +27,6 @@ All abilities are server-validated. Key bindings can be changed in Minecraft's C
 - Wall-climbing ability with its own key.
 - Preventing durability loss for armor, weapons and tools while bonded.
 - Actual Forge client verification of natural nest placement, model/texture appearance, tendril rendering, web immobilization and grapple movement.
-- Wall-climbing ability with its own key.
-- Preventing durability loss for armor, weapons and tools while bonded.
-- Actual Forge client verification of natural nest placement, model/texture appearance, tendril rendering, web immobilization and grapple movement.
 
 ## Build
 Requires Java 17 and Gradle 7.5.1. ForgeGradle 5.1.77 targets Minecraft Forge 1.18.2-40.2.21.
