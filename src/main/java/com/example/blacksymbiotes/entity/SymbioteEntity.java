@@ -16,6 +16,7 @@ import java.util.EnumSet;
 
 public class SymbioteEntity extends Monster {
     private static final String BONDED_KEY = "BlackSymbiotes_Bonded";
+    private boolean detachedVisual;
 
     public SymbioteEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -38,9 +39,31 @@ public class SymbioteEntity extends Monster {
         goalSelector.addGoal(1, new HuntPlayerGoal(this));
     }
 
+    /** Marks this short-lived entity as the visual remnant of a detached bond. */
+    public void setDetachedVisual() {
+        detachedVisual = true;
+        setNoAi(true);
+        setNoGravity(true);
+        setInvulnerable(true);
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (detachedVisual) {
+            if (!level.isClientSide && tickCount >= 20) {
+                // Use the normal living-entity death animation without dropping a second nest.
+                die(net.minecraft.world.damagesource.DamageSource.GENERIC);
+            } else if (level.isClientSide && tickCount >= 20) {
+                discard();
+            }
+            if (!level.isClientSide && tickCount % 2 == 0) {
+                level.addParticle(ParticleTypes.SQUID_INK, getX(), getY() + 0.2, getZ(),
+                    (random.nextDouble() - 0.5) * 0.08, 0.025,
+                    (random.nextDouble() - 0.5) * 0.08);
+            }
+            return;
+        }
         if (!level.isClientSide && tickCount % 4 == 0) {
             level.addParticle(ParticleTypes.SQUID_INK, getX(), getY() + 0.15, getZ(),
                 (random.nextDouble() - 0.5) * 0.035, 0.015, (random.nextDouble() - 0.5) * 0.035);
@@ -56,7 +79,7 @@ public class SymbioteEntity extends Monster {
     @Override
     protected void dropCustomDeathLoot(net.minecraft.world.damagesource.DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
-        if (!level.isClientSide) {
+        if (!level.isClientSide && !detachedVisual) {
             spawnAtLocation(com.example.blacksymbiotes.registry.ModItems.SYMBIOTE_NEST_ITEM.get());
         }
     }
