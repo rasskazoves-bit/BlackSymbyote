@@ -20,6 +20,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -34,6 +35,7 @@ public final class SymbioteWebHandler {
     private static final String ANCHOR_Y = "BlackSymbiotes_WebAnchorY";
     private static final String ANCHOR_Z = "BlackSymbiotes_WebAnchorZ";
     private static final String COOLDOWN = "BlackSymbiotes_WebCooldownUntil";
+    private static final String WEBBED_UNTIL = "BlackSymbiotes_WebbedUntil";
     private static final double MAX_RANGE = 40.0D;
     private static final long COOLDOWN_TICKS = 10L;
 
@@ -71,8 +73,8 @@ public final class SymbioteWebHandler {
             return;
         }
 
+        target.getPersistentData().putLong(WEBBED_UNTIL, target.level.getGameTime() + 100L);
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 6, false, false, true));
-        target.addEffect(new MobEffectInstance(MobEffects.JUMP, 100, 128, false, false, true));
         player.level.playSound(null, target.blockPosition(), SoundEvents.SLIME_BLOCK_HIT,
             SoundSource.PLAYERS, 0.9F, 0.7F);
         if (player.level instanceof ServerLevel level) {
@@ -111,6 +113,21 @@ public final class SymbioteWebHandler {
             level.sendParticles(ParticleTypes.SQUID_INK, anchor.x, anchor.y, anchor.z,
                 8, 0.08D, 0.08D, 0.08D, 0.01D);
         }
+    }
+
+    @SubscribeEvent
+    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+        LivingEntity entity = event.getEntityLiving();
+        long webbedUntil = entity.getPersistentData().getLong(WEBBED_UNTIL);
+        if (webbedUntil == 0L) return;
+        if (entity.level.getGameTime() >= webbedUntil || !entity.isAlive()) {
+            entity.getPersistentData().remove(WEBBED_UNTIL);
+            return;
+        }
+        // Hold the target in place for the duration of the web bind.
+        entity.setDeltaMovement(Vec3.ZERO);
+        entity.fallDistance = 0.0F;
+        entity.hasImpulse = true;
     }
 
     @SubscribeEvent
