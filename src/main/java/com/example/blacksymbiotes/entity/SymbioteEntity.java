@@ -51,13 +51,14 @@ public class SymbioteEntity extends Monster {
     public void tick() {
         super.tick();
         if (detachedVisual) {
-            if (!level.isClientSide && tickCount >= 20) {
-                // Use the normal living-entity death animation without dropping a second nest.
+            if (!level.isClientSide && tickCount == 20) {
+                // Start the normal death animation without dropping a second nest.
                 die(net.minecraft.world.damagesource.DamageSource.GENERIC);
-            } else if (level.isClientSide && tickCount >= 20) {
+            } else if (level.isClientSide && tickCount >= 40) {
+                // Fallback cleanup if the server removal packet is delayed.
                 discard();
             }
-            if (!level.isClientSide && tickCount % 2 == 0) {
+            if (level.isClientSide && tickCount % 2 == 0) {
                 level.addParticle(ParticleTypes.SQUID_INK, getX(), getY() + 0.2, getZ(),
                     (random.nextDouble() - 0.5) * 0.08, 0.025,
                     (random.nextDouble() - 0.5) * 0.08);
