@@ -65,9 +65,11 @@ public final class SymbioteBondHandler {
             return;
         }
 
+        // A damage event only marks a possible detach. Do not detach blindly:
+        // other damage processing may reduce or cancel the effective hit. The
+        // actual health threshold is checked below after damage has been applied.
         if (player.getPersistentData().getBoolean(DETACH_PENDING_KEY)) {
-            detach(player);
-            return;
+            player.getPersistentData().remove(DETACH_PENDING_KEY);
         }
 
         ensureHealthBonus(player);
