@@ -2,5 +2,7 @@
   "block.blacksymbiotes.symbiote_nest": "Symbiote Nest",
   "item.blacksymbiotes.symbiote_nest": "Symbiote Nest",
   "key.categories.blacksymbiotes": "Symbiote",
-  "key.blacksymbiotes.invisibility": "Invisibility"
+  "key.blacksymbiotes.invisibility": "Invisibility",
+  "key.blacksymbiotes.web_mode": "Switch web mode",
+  "key.blacksymbiotes.web_shoot": "Shoot web"
 }

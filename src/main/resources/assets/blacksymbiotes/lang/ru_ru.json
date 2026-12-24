@@ -2,5 +2,7 @@
   "block.blacksymbiotes.symbiote_nest": "Гнездо симбиота",
   "item.blacksymbiotes.symbiote_nest": "Гнездо симбиота",
   "key.categories.blacksymbiotes": "Симбиот",
-  "key.blacksymbiotes.invisibility": "Невидимость"
+  "key.blacksymbiotes.invisibility": "Невидимость",
+  "key.blacksymbiotes.web_mode": "Переключить режим паутины",
+  "key.blacksymbiotes.web_shoot": "Выпустить паутину"
 }

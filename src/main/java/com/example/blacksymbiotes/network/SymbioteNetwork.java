@@ -25,5 +25,9 @@ public final class SymbioteNetwork {
             SyncTendrilTargetMessage::encode,
             SyncTendrilTargetMessage::decode,
             SyncTendrilTargetMessage::handle);
+        CHANNEL.registerMessage(2, WebActionMessage.class,
+            WebActionMessage::encode,
+            WebActionMessage::decode,
+            WebActionMessage::handle);
     }
 }
