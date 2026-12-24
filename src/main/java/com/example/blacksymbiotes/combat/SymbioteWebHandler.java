@@ -139,7 +139,7 @@ public final class SymbioteWebHandler {
         if (entity.level instanceof ServerLevel level && entity.tickCount % 3 == 0) {
             String sourceId = entity.getPersistentData().getString(WEB_SOURCE);
             try {
-                ServerPlayer shooter = level.getPlayerByUUID(UUID.fromString(sourceId));
+                Player shooter = level.getPlayerByUUID(UUID.fromString(sourceId));
                 if (shooter != null && shooter.isAlive()) {
                     Vec3 from = shooter.getEyePosition();
                     Vec3 to = entity.position().add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
