@@ -1,6 +1,8 @@
 package com.example.blacksymbiotes.combat;
 
 import com.example.blacksymbiotes.BlackSymbiotes;
+import com.example.blacksymbiotes.entity.SymbioteEntity;
+import com.example.blacksymbiotes.registry.ModEntities;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -211,5 +213,17 @@ public final class SymbioteBondHandler {
         player.removeEffect(MobEffects.JUMP);
         player.removeEffect(MobEffects.DAMAGE_RESISTANCE);
         player.removeEffect(MobEffects.INVISIBILITY);
+
+        // Show the symbiote separating from the player, then fading out through
+        // its normal death animation. This visual entity must not drop another nest.
+        if (player.level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            SymbioteEntity remnant = ModEntities.SYMBIOTE.get().create(serverLevel);
+            if (remnant != null) {
+                remnant.setPos(player.getX(), player.getY(), player.getZ());
+                remnant.setYRot(player.getYRot());
+                remnant.setDetachedVisual();
+                serverLevel.addFreshEntity(remnant);
+            }
+        }
     }
 }
