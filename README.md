@@ -24,7 +24,9 @@ Only bonded players can use web abilities. No ability item is required.
 All abilities are server-validated. Key bindings can be changed in Minecraft's Controls menu.
 
 ## Not implemented / still requiring in-game verification
-- Ten-second black-screen bonding transition and liquid-drip transition animation.
+- Wall-climbing ability with its own key.
+- Preventing durability loss for armor, weapons and tools while bonded.
+- Actual Forge client verification of natural nest placement, model/texture appearance, tendril rendering, web immobilization and grapple movement.
 - Wall-climbing ability with its own key.
 - Preventing durability loss for armor, weapons and tools while bonded.
 - Actual Forge client verification of natural nest placement, model/texture appearance, tendril rendering, web immobilization and grapple movement.
