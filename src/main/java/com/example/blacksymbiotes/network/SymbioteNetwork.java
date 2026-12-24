@@ -29,5 +29,9 @@ public final class SymbioteNetwork {
             WebActionMessage::encode,
             WebActionMessage::decode,
             WebActionMessage::handle);
+        CHANNEL.registerMessage(3, WallClimbMessage.class,
+            WallClimbMessage::encode,
+            WallClimbMessage::decode,
+            WallClimbMessage::handle);
     }
 }
