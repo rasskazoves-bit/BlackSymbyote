@@ -4,6 +4,7 @@ import com.example.blacksymbiotes.BlackSymbiotes;
 import com.example.blacksymbiotes.network.ActivateInvisibilityMessage;
 import com.example.blacksymbiotes.network.SymbioteNetwork;
 import com.example.blacksymbiotes.network.WebActionMessage;
+import com.example.blacksymbiotes.network.WallClimbMessage;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -21,6 +22,9 @@ public final class SymbioteKeyBindings {
         "key.blacksymbiotes.web_mode", GLFW.GLFW_KEY_G, "key.categories.blacksymbiotes");
     private static final KeyMapping WEB_SHOOT = new KeyMapping(
         "key.blacksymbiotes.web_shoot", GLFW.GLFW_KEY_R, "key.categories.blacksymbiotes");
+    private static final KeyMapping WALL_CLIMB = new KeyMapping(
+        "key.blacksymbiotes.wall_climb", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.blacksymbiotes");
+    private static boolean wallClimbWasHeld;
 
     private SymbioteKeyBindings() {}
 
@@ -30,6 +34,7 @@ public final class SymbioteKeyBindings {
             ClientRegistry.registerKeyBinding(INVISIBILITY);
             ClientRegistry.registerKeyBinding(WEB_MODE);
             ClientRegistry.registerKeyBinding(WEB_SHOOT);
+            ClientRegistry.registerKeyBinding(WALL_CLIMB);
         });
     }
 
@@ -46,6 +51,11 @@ public final class SymbioteKeyBindings {
             }
             while (WEB_SHOOT.consumeClick()) {
                 SymbioteNetwork.CHANNEL.sendToServer(new WebActionMessage(WebActionMessage.FIRE));
+            }
+            boolean wallClimbHeld = WALL_CLIMB.isDown();
+            if (wallClimbHeld != wallClimbWasHeld) {
+                wallClimbWasHeld = wallClimbHeld;
+                SymbioteNetwork.CHANNEL.sendToServer(new WallClimbMessage(wallClimbHeld));
             }
         }
     }
