@@ -21,5 +21,9 @@ public final class SymbioteNetwork {
             ActivateInvisibilityMessage::encode,
             ActivateInvisibilityMessage::decode,
             ActivateInvisibilityMessage::handle);
+        CHANNEL.registerMessage(1, SyncTendrilTargetMessage.class,
+            SyncTendrilTargetMessage::encode,
+            SyncTendrilTargetMessage::decode,
+            SyncTendrilTargetMessage::handle);
     }
 }

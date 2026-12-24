@@ -1,9 +1,12 @@
 package com.example.blacksymbiotes.combat;
 
 import com.example.blacksymbiotes.BlackSymbiotes;
+import com.example.blacksymbiotes.network.SymbioteNetwork;
+import com.example.blacksymbiotes.network.SyncTendrilTargetMessage;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -11,6 +14,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.network.PacketDistributor;
 
 import java.util.UUID;
 
@@ -24,6 +28,7 @@ public final class SymbioteTendrilHandler {
     private static final String BONDED_KEY = "BlackSymbiotes_Bonded";
     private static final String TARGETS_KEY = "BlackSymbiotes_TendrilTargets";
     private static final String TARGET_KEY = "BlackSymbiotes_TendrilTarget";
+    private static final String SYNCED_TARGET_KEY = "BlackSymbiotes_TendrilSyncedTarget";
     private static final String NEXT_ATTACK_KEY = "BlackSymbiotes_TendrilNextAttack";
     private static final double MAX_RANGE_SQR = 12.0D * 12.0D;
     private static final long ATTACK_INTERVAL_TICKS = 20L;
@@ -77,6 +82,7 @@ public final class SymbioteTendrilHandler {
 
         if (!player.getPersistentData().getBoolean(BONDED_KEY)) {
             clearTargets(player);
+            syncTarget(player, -1);
             return;
         }
         if (!(player.level instanceof ServerLevel serverLevel)) {
@@ -89,12 +95,14 @@ public final class SymbioteTendrilHandler {
         if (target == null) {
             player.getPersistentData().remove(TARGET_KEY);
             player.getPersistentData().remove(NEXT_ATTACK_KEY);
+            syncTarget(player, -1);
             return;
         }
 
         // Re-evaluate the nearest target every tick, so a closer attacker can
         // take priority immediately, regardless of which direction it is in.
         player.getPersistentData().putString(TARGET_KEY, target.getUUID().toString());
+        syncTarget(player, target.getId());
 
         long now = player.level.getGameTime();
         if (now < player.getPersistentData().getLong(NEXT_ATTACK_KEY)) {
@@ -115,6 +123,20 @@ public final class SymbioteTendrilHandler {
             player.getPersistentData().putLong(NEXT_ATTACK_KEY, now + 5L);
             player.getPersistentData().put(TARGETS_KEY, targets);
         }
+    }
+
+    private static void syncTarget(Player player, int entityId) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        int previous = player.getPersistentData().getInt(SYNCED_TARGET_KEY);
+        boolean hasPrevious = player.getPersistentData().contains(SYNCED_TARGET_KEY);
+        if (hasPrevious && previous == entityId) {
+            return;
+        }
+        player.getPersistentData().putInt(SYNCED_TARGET_KEY, entityId);
+        SymbioteNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> serverPlayer),
+            new SyncTendrilTargetMessage(entityId));
     }
 
     private static LivingEntity getNearestTarget(ServerLevel level, Player player, ListTag targets) {
@@ -176,8 +198,6 @@ public final class SymbioteTendrilHandler {
         dx /= horizontalLength;
         dz /= horizontalLength;
 
-        // Tendrils emerge from the side of the player's body facing the target.
-        // No front-facing check is used: targets can be selected in all 360 degrees.
         double startX = player.getX() + dx * 0.38D;
         double startY = player.getY() + player.getBbHeight() * 0.65D;
         double startZ = player.getZ() + dz * 0.38D;
