@@ -25,6 +25,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.Comparator;
+import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = BlackSymbiotes.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class SymbioteWebHandler {
@@ -36,6 +37,7 @@ public final class SymbioteWebHandler {
     private static final String ANCHOR_Z = "BlackSymbiotes_WebAnchorZ";
     private static final String COOLDOWN = "BlackSymbiotes_WebCooldownUntil";
     private static final String WEBBED_UNTIL = "BlackSymbiotes_WebbedUntil";
+    private static final String WEB_SOURCE = "BlackSymbiotes_WebSource";
     private static final double MAX_RANGE = 40.0D;
     private static final long COOLDOWN_TICKS = 10L;
 
@@ -74,6 +76,7 @@ public final class SymbioteWebHandler {
         }
 
         target.getPersistentData().putLong(WEBBED_UNTIL, target.level.getGameTime() + 100L);
+        target.getPersistentData().putString(WEB_SOURCE, player.getUUID().toString());
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 6, false, false, true));
         player.level.playSound(null, target.blockPosition(), SoundEvents.SLIME_BLOCK_HIT,
             SoundSource.PLAYERS, 0.9F, 0.7F);
@@ -118,16 +121,41 @@ public final class SymbioteWebHandler {
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingUpdateEvent event) {
         LivingEntity entity = event.getEntityLiving();
+        if (entity.level.isClientSide) return;
         long webbedUntil = entity.getPersistentData().getLong(WEBBED_UNTIL);
         if (webbedUntil == 0L) return;
         if (entity.level.getGameTime() >= webbedUntil || !entity.isAlive()) {
             entity.getPersistentData().remove(WEBBED_UNTIL);
+            entity.getPersistentData().remove(WEB_SOURCE);
             return;
         }
         // Hold the target in place for the duration of the web bind.
         entity.setDeltaMovement(Vec3.ZERO);
         entity.fallDistance = 0.0F;
         entity.hasImpulse = true;
+
+        // Keep a visible strand between the shooter and the bound target.
+        // Sparse server particles avoid sending a dense stream every tick.
+        if (entity.level instanceof ServerLevel level && entity.tickCount % 3 == 0) {
+            String sourceId = entity.getPersistentData().getString(WEB_SOURCE);
+            try {
+                ServerPlayer shooter = level.getPlayerByUUID(UUID.fromString(sourceId));
+                if (shooter != null && shooter.isAlive()) {
+                    Vec3 from = shooter.getEyePosition();
+                    Vec3 to = entity.position().add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
+                    for (int i = 1; i <= 8; i++) {
+                        double t = i / 9.0D;
+                        level.sendParticles(ParticleTypes.SQUID_INK,
+                            from.x + (to.x - from.x) * t,
+                            from.y + (to.y - from.y) * t,
+                            from.z + (to.z - from.z) * t,
+                            1, 0.008D, 0.008D, 0.008D, 0.0D);
+                    }
+                }
+            } catch (IllegalArgumentException ignored) {
+                entity.getPersistentData().remove(WEB_SOURCE);
+            }
+        }
     }
 
     @SubscribeEvent
